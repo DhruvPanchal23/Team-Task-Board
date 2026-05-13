@@ -8,9 +8,12 @@
 
 export * from "./activityItem";
 export * from "./activityItemType";
+export * from "./burndownData";
+export * from "./burndownPoint";
 export * from "./dashboardSummary";
 export * from "./dashboardSummaryTasksByStatus";
 export * from "./healthStatus";
+export * from "./listSprintsParams";
 export * from "./listTasksParams";
 export * from "./member";
 export * from "./memberInput";
@@ -21,6 +24,12 @@ export * from "./projectStats";
 export * from "./projectStatus";
 export * from "./projectUpdate";
 export * from "./projectUpdateStatus";
+export * from "./sprint";
+export * from "./sprintInput";
+export * from "./sprintInputStatus";
+export * from "./sprintStatus";
+export * from "./sprintUpdate";
+export * from "./sprintUpdateStatus";
 export * from "./task";
 export * from "./taskInput";
 export * from "./taskInputPriority";

@@ -440,3 +440,310 @@ export const GetOverdueTasksResponseItem = zod.object({
   updatedAt: zod.string(),
 });
 export const GetOverdueTasksResponse = zod.array(GetOverdueTasksResponseItem);
+
+/**
+ * @summary List all sprints
+ */
+export const ListSprintsQueryParams = zod.object({
+  projectId: zod.coerce.number().nullish(),
+});
+
+export const ListSprintsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  goal: zod.string().nullish(),
+  projectId: zod.number(),
+  status: zod.enum(["planning", "active", "completed"]),
+  startDate: zod.string(),
+  endDate: zod.string(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  project: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      status: zod.enum([
+        "planning",
+        "active",
+        "on_hold",
+        "completed",
+        "cancelled",
+      ]),
+      color: zod.string().nullish(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    })
+    .optional(),
+  taskCount: zod.number().optional(),
+  completedCount: zod.number().optional(),
+});
+export const ListSprintsResponse = zod.array(ListSprintsResponseItem);
+
+/**
+ * @summary Create a sprint
+ */
+
+export const CreateSprintBody = zod.object({
+  name: zod.string().min(1),
+  goal: zod.string().optional(),
+  projectId: zod.number(),
+  status: zod.enum(["planning", "active", "completed"]).optional(),
+  startDate: zod.string(),
+  endDate: zod.string(),
+});
+
+/**
+ * @summary Get a sprint
+ */
+export const GetSprintParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSprintResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  goal: zod.string().nullish(),
+  projectId: zod.number(),
+  status: zod.enum(["planning", "active", "completed"]),
+  startDate: zod.string(),
+  endDate: zod.string(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  project: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      status: zod.enum([
+        "planning",
+        "active",
+        "on_hold",
+        "completed",
+        "cancelled",
+      ]),
+      color: zod.string().nullish(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    })
+    .optional(),
+  taskCount: zod.number().optional(),
+  completedCount: zod.number().optional(),
+});
+
+/**
+ * @summary Update a sprint
+ */
+export const UpdateSprintParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateSprintBody = zod.object({
+  name: zod.string().min(1).optional(),
+  goal: zod.string().optional(),
+  status: zod.enum(["planning", "active", "completed"]).optional(),
+  startDate: zod.string().optional(),
+  endDate: zod.string().optional(),
+});
+
+export const UpdateSprintResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  goal: zod.string().nullish(),
+  projectId: zod.number(),
+  status: zod.enum(["planning", "active", "completed"]),
+  startDate: zod.string(),
+  endDate: zod.string(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+  project: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      status: zod.enum([
+        "planning",
+        "active",
+        "on_hold",
+        "completed",
+        "cancelled",
+      ]),
+      color: zod.string().nullish(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    })
+    .optional(),
+  taskCount: zod.number().optional(),
+  completedCount: zod.number().optional(),
+});
+
+/**
+ * @summary Delete a sprint
+ */
+export const DeleteSprintParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List tasks in a sprint
+ */
+export const ListSprintTasksParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ListSprintTasksResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  status: zod.enum(["todo", "in_progress", "in_review", "done"]),
+  priority: zod.enum(["low", "medium", "high", "urgent"]),
+  projectId: zod.number(),
+  assigneeId: zod.number().nullish(),
+  assignee: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      email: zod.string(),
+      avatarUrl: zod.string().nullish(),
+      role: zod.string().nullish(),
+      createdAt: zod.string(),
+    })
+    .optional(),
+  project: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      status: zod.enum([
+        "planning",
+        "active",
+        "on_hold",
+        "completed",
+        "cancelled",
+      ]),
+      color: zod.string().nullish(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    })
+    .optional(),
+  dueDate: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+export const ListSprintTasksResponse = zod.array(ListSprintTasksResponseItem);
+
+/**
+ * @summary Add a task to a sprint
+ */
+export const AddTaskToSprintParams = zod.object({
+  id: zod.coerce.number(),
+  taskId: zod.coerce.number(),
+});
+
+export const AddTaskToSprintResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  status: zod.enum(["todo", "in_progress", "in_review", "done"]),
+  priority: zod.enum(["low", "medium", "high", "urgent"]),
+  projectId: zod.number(),
+  assigneeId: zod.number().nullish(),
+  assignee: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      email: zod.string(),
+      avatarUrl: zod.string().nullish(),
+      role: zod.string().nullish(),
+      createdAt: zod.string(),
+    })
+    .optional(),
+  project: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      status: zod.enum([
+        "planning",
+        "active",
+        "on_hold",
+        "completed",
+        "cancelled",
+      ]),
+      color: zod.string().nullish(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    })
+    .optional(),
+  dueDate: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Remove a task from a sprint
+ */
+export const RemoveTaskFromSprintParams = zod.object({
+  id: zod.coerce.number(),
+  taskId: zod.coerce.number(),
+});
+
+export const RemoveTaskFromSprintResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  status: zod.enum(["todo", "in_progress", "in_review", "done"]),
+  priority: zod.enum(["low", "medium", "high", "urgent"]),
+  projectId: zod.number(),
+  assigneeId: zod.number().nullish(),
+  assignee: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      email: zod.string(),
+      avatarUrl: zod.string().nullish(),
+      role: zod.string().nullish(),
+      createdAt: zod.string(),
+    })
+    .optional(),
+  project: zod
+    .object({
+      id: zod.number(),
+      name: zod.string(),
+      description: zod.string().nullish(),
+      status: zod.enum([
+        "planning",
+        "active",
+        "on_hold",
+        "completed",
+        "cancelled",
+      ]),
+      color: zod.string().nullish(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    })
+    .optional(),
+  dueDate: zod.string().nullish(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Get burndown chart data for a sprint
+ */
+export const GetSprintBurndownParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSprintBurndownResponse = zod.object({
+  sprintId: zod.number(),
+  totalTasks: zod.number(),
+  points: zod.array(
+    zod.object({
+      date: zod.string(),
+      remaining: zod.number(),
+      ideal: zod.number(),
+      completed: zod.number(),
+    }),
+  ),
+});

@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, CheckSquare, FolderKanban, Users, Settings } from "lucide-react";
+import { LayoutDashboard, CheckSquare, FolderKanban, Users, Settings, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
@@ -15,6 +15,7 @@ export function Layout({ children }: LayoutProps) {
     { href: "/", label: "Dashboard", icon: LayoutDashboard },
     { href: "/projects", label: "Projects", icon: FolderKanban },
     { href: "/tasks", label: "Tasks", icon: CheckSquare },
+    { href: "/sprints", label: "Sprints", icon: Timer },
     { href: "/members", label: "Team", icon: Users },
   ];
 

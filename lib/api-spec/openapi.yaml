@@ -18,6 +18,8 @@ tags:
     description: Member operations
   - name: dashboard
     description: Dashboard operations
+  - name: sprints
+    description: Sprint operations
 paths:
   /healthz:
     get:
@@ -347,6 +349,196 @@ paths:
                 items:
                   $ref: "#/components/schemas/Task"
 
+  /sprints:
+    get:
+      operationId: listSprints
+      tags: [sprints]
+      summary: List all sprints
+      parameters:
+        - name: projectId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of sprints
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sprint"
+    post:
+      operationId: createSprint
+      tags: [sprints]
+      summary: Create a sprint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SprintInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sprint"
+
+  /sprints/{id}:
+    get:
+      operationId: getSprint
+      tags: [sprints]
+      summary: Get a sprint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sprint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sprint"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateSprint
+      tags: [sprints]
+      summary: Update a sprint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SprintUpdate"
+      responses:
+        "200":
+          description: Updated sprint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sprint"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteSprint
+      tags: [sprints]
+      summary: Delete a sprint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /sprints/{id}/tasks:
+    get:
+      operationId: listSprintTasks
+      tags: [sprints]
+      summary: List tasks in a sprint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sprint tasks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+
+  /sprints/{id}/tasks/{taskId}:
+    post:
+      operationId: addTaskToSprint
+      tags: [sprints]
+      summary: Add a task to a sprint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task assigned to sprint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "404":
+          description: Not found
+    delete:
+      operationId: removeTaskFromSprint
+      tags: [sprints]
+      summary: Remove a task from a sprint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task removed from sprint
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "404":
+          description: Not found
+
+  /sprints/{id}/burndown:
+    get:
+      operationId: getSprintBurndown
+      tags: [sprints]
+      summary: Get burndown chart data for a sprint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Burndown data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BurndownData"
+        "404":
+          description: Not found
+
 components:
   schemas:
     HealthStatus:
@@ -573,3 +765,94 @@ components:
           type: ["string", "null"]
         createdAt:
           type: string
+
+    Sprint:
+      type: object
+      required: [id, name, projectId, status, startDate, endDate, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        goal:
+          type: ["string", "null"]
+        projectId:
+          type: integer
+        status:
+          type: string
+          enum: [planning, active, completed]
+        startDate:
+          type: string
+        endDate:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        project:
+          $ref: "#/components/schemas/Project"
+        taskCount:
+          type: integer
+        completedCount:
+          type: integer
+
+    SprintInput:
+      type: object
+      required: [name, projectId, startDate, endDate]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        goal:
+          type: string
+        projectId:
+          type: integer
+        status:
+          type: string
+          enum: [planning, active, completed]
+        startDate:
+          type: string
+        endDate:
+          type: string
+
+    SprintUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        goal:
+          type: string
+        status:
+          type: string
+          enum: [planning, active, completed]
+        startDate:
+          type: string
+        endDate:
+          type: string
+
+    BurndownPoint:
+      type: object
+      required: [date, remaining, ideal, completed]
+      properties:
+        date:
+          type: string
+        remaining:
+          type: integer
+        ideal:
+          type: number
+        completed:
+          type: integer
+
+    BurndownData:
+      type: object
+      required: [sprintId, totalTasks, points]
+      properties:
+        sprintId:
+          type: integer
+        totalTasks:
+          type: integer
+        points:
+          type: array
+          items:
+            $ref: "#/components/schemas/BurndownPoint"

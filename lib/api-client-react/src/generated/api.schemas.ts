@@ -239,12 +239,93 @@ export interface ActivityItem {
   createdAt: string;
 }
 
+export type SprintStatus = (typeof SprintStatus)[keyof typeof SprintStatus];
+
+export const SprintStatus = {
+  planning: "planning",
+  active: "active",
+  completed: "completed",
+} as const;
+
+export interface Sprint {
+  id: number;
+  name: string;
+  /** @nullable */
+  goal?: string | null;
+  projectId: number;
+  status: SprintStatus;
+  startDate: string;
+  endDate: string;
+  createdAt: string;
+  updatedAt: string;
+  project?: Project;
+  taskCount?: number;
+  completedCount?: number;
+}
+
+export type SprintInputStatus =
+  (typeof SprintInputStatus)[keyof typeof SprintInputStatus];
+
+export const SprintInputStatus = {
+  planning: "planning",
+  active: "active",
+  completed: "completed",
+} as const;
+
+export interface SprintInput {
+  /** @minLength 1 */
+  name: string;
+  goal?: string;
+  projectId: number;
+  status?: SprintInputStatus;
+  startDate: string;
+  endDate: string;
+}
+
+export type SprintUpdateStatus =
+  (typeof SprintUpdateStatus)[keyof typeof SprintUpdateStatus];
+
+export const SprintUpdateStatus = {
+  planning: "planning",
+  active: "active",
+  completed: "completed",
+} as const;
+
+export interface SprintUpdate {
+  /** @minLength 1 */
+  name?: string;
+  goal?: string;
+  status?: SprintUpdateStatus;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface BurndownPoint {
+  date: string;
+  remaining: number;
+  ideal: number;
+  completed: number;
+}
+
+export interface BurndownData {
+  sprintId: number;
+  totalTasks: number;
+  points: BurndownPoint[];
+}
+
 export type ListTasksParams = {
   status?: string;
   /**
    * @nullable
    */
   assigneeId?: number | null;
+  /**
+   * @nullable
+   */
+  projectId?: number | null;
+};
+
+export type ListSprintsParams = {
   /**
    * @nullable
    */

@@ -9,6 +9,8 @@ import Projects from "@/pages/projects";
 import ProjectDetail from "@/pages/project-detail";
 import Tasks from "@/pages/tasks";
 import Members from "@/pages/members";
+import Sprints from "@/pages/sprints";
+import SprintDetail from "@/pages/sprint-detail";
 
 const queryClient = new QueryClient();
 
@@ -20,6 +22,8 @@ function Router() {
         <Route path="/projects" component={Projects} />
         <Route path="/projects/:id" component={ProjectDetail} />
         <Route path="/tasks" component={Tasks} />
+        <Route path="/sprints" component={Sprints} />
+        <Route path="/sprints/:id" component={SprintDetail} />
         <Route path="/members" component={Members} />
         <Route component={NotFound} />
       </Switch>
