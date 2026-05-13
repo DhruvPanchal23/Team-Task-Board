@@ -149,6 +149,29 @@ paths:
                 items:
                   $ref: "#/components/schemas/Task"
 
+  /projects/{id}/activity:
+    get:
+      operationId: getProjectActivity
+      tags: [projects]
+      summary: Get activity log for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project activity log
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+        "404":
+          description: Not found
+
   /projects/{id}/stats:
     get:
       operationId: getProjectStats
@@ -271,6 +294,29 @@ paths:
       responses:
         "204":
           description: Deleted
+        "404":
+          description: Not found
+
+  /tasks/{id}/activity:
+    get:
+      operationId: getTaskActivity
+      tags: [tasks]
+      summary: Get activity log for a task
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Task activity log
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
         "404":
           description: Not found
 
@@ -518,6 +564,29 @@ paths:
         "404":
           description: Not found
 
+  /sprints/{id}/activity:
+    get:
+      operationId: getSprintActivity
+      tags: [sprints]
+      summary: Get activity log for a sprint
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sprint activity log
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+        "404":
+          description: Not found
+
   /sprints/{id}/burndown:
     get:
       operationId: getSprintBurndown
@@ -756,7 +825,7 @@ components:
           type: integer
         type:
           type: string
-          enum: [task_created, task_updated, task_completed, project_created, project_updated, member_added]
+          enum: [task_created, task_updated, task_completed, task_status_changed, task_assigned, project_created, project_updated, member_added, sprint_created, sprint_updated, sprint_task_added, sprint_task_removed]
         message:
           type: string
         entityId:

@@ -141,6 +141,38 @@ export const ListProjectTasksResponseItem = zod.object({
 export const ListProjectTasksResponse = zod.array(ListProjectTasksResponseItem);
 
 /**
+ * @summary Get activity log for a project
+ */
+export const GetProjectActivityParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProjectActivityResponseItem = zod.object({
+  id: zod.number(),
+  type: zod.enum([
+    "task_created",
+    "task_updated",
+    "task_completed",
+    "task_status_changed",
+    "task_assigned",
+    "project_created",
+    "project_updated",
+    "member_added",
+    "sprint_created",
+    "sprint_updated",
+    "sprint_task_added",
+    "sprint_task_removed",
+  ]),
+  message: zod.string(),
+  entityId: zod.number().nullish(),
+  entityType: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+export const GetProjectActivityResponse = zod.array(
+  GetProjectActivityResponseItem,
+);
+
+/**
  * @summary Get task stats for a project
  */
 export const GetProjectStatsParams = zod.object({
@@ -331,6 +363,36 @@ export const DeleteTaskParams = zod.object({
 });
 
 /**
+ * @summary Get activity log for a task
+ */
+export const GetTaskActivityParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetTaskActivityResponseItem = zod.object({
+  id: zod.number(),
+  type: zod.enum([
+    "task_created",
+    "task_updated",
+    "task_completed",
+    "task_status_changed",
+    "task_assigned",
+    "project_created",
+    "project_updated",
+    "member_added",
+    "sprint_created",
+    "sprint_updated",
+    "sprint_task_added",
+    "sprint_task_removed",
+  ]),
+  message: zod.string(),
+  entityId: zod.number().nullish(),
+  entityType: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+export const GetTaskActivityResponse = zod.array(GetTaskActivityResponseItem);
+
+/**
  * @summary List all members
  */
 export const ListMembersResponseItem = zod.object({
@@ -384,9 +446,15 @@ export const GetDashboardActivityResponseItem = zod.object({
     "task_created",
     "task_updated",
     "task_completed",
+    "task_status_changed",
+    "task_assigned",
     "project_created",
     "project_updated",
     "member_added",
+    "sprint_created",
+    "sprint_updated",
+    "sprint_task_added",
+    "sprint_task_removed",
   ]),
   message: zod.string(),
   entityId: zod.number().nullish(),
@@ -727,6 +795,38 @@ export const RemoveTaskFromSprintResponse = zod.object({
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
+
+/**
+ * @summary Get activity log for a sprint
+ */
+export const GetSprintActivityParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetSprintActivityResponseItem = zod.object({
+  id: zod.number(),
+  type: zod.enum([
+    "task_created",
+    "task_updated",
+    "task_completed",
+    "task_status_changed",
+    "task_assigned",
+    "project_created",
+    "project_updated",
+    "member_added",
+    "sprint_created",
+    "sprint_updated",
+    "sprint_task_added",
+    "sprint_task_removed",
+  ]),
+  message: zod.string(),
+  entityId: zod.number().nullish(),
+  entityType: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+export const GetSprintActivityResponse = zod.array(
+  GetSprintActivityResponseItem,
+);
 
 /**
  * @summary Get burndown chart data for a sprint

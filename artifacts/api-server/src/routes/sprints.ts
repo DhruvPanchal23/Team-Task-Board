@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, sprintsTable, tasksTable, projectsTable, activityTable, membersTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { CreateSprintBody, UpdateSprintBody, GetSprintParams, UpdateSprintParams, DeleteSprintParams, ListSprintsQueryParams } from "@workspace/api-zod";
 
 const router = Router();
@@ -75,7 +75,7 @@ router.post("/sprints", async (req, res): Promise<void> => {
     .returning();
 
   await db.insert(activityTable).values({
-    type: "project_created",
+    type: "sprint_created",
     message: `Sprint "${sprint.name}" was created`,
     entityId: sprint.id,
     entityType: "sprint",
@@ -108,6 +108,14 @@ router.patch("/sprints/:id", async (req, res): Promise<void> => {
     .where(eq(sprintsTable.id, params.data.id))
     .returning();
   if (!sprint) { res.status(404).json({ error: "Sprint not found" }); return; }
+
+  await db.insert(activityTable).values({
+    type: "sprint_updated",
+    message: `Sprint "${sprint.name}" was updated`,
+    entityId: sprint.id,
+    entityType: "sprint",
+  });
+
   res.json(await enrichSprint(sprint));
 });
 
@@ -142,10 +150,19 @@ router.post("/sprints/:id/tasks/:taskId", async (req, res): Promise<void> => {
     .where(eq(tasksTable.id, taskId))
     .returning();
   if (!task) { res.status(404).json({ error: "Task not found" }); return; }
+
+  await db.insert(activityTable).values({
+    type: "sprint_task_added",
+    message: `Task "${task.title}" was added to sprint`,
+    entityId: sprintId,
+    entityType: "sprint",
+  });
+
   res.json(task);
 });
 
 router.delete("/sprints/:id/tasks/:taskId", async (req, res): Promise<void> => {
+  const sprintId = Number(req.params.id);
   const taskId = Number(req.params.taskId);
   const [task] = await db
     .update(tasksTable)
@@ -153,7 +170,28 @@ router.delete("/sprints/:id/tasks/:taskId", async (req, res): Promise<void> => {
     .where(eq(tasksTable.id, taskId))
     .returning();
   if (!task) { res.status(404).json({ error: "Task not found" }); return; }
+
+  await db.insert(activityTable).values({
+    type: "sprint_task_removed",
+    message: `Task "${task.title}" was removed from sprint`,
+    entityId: sprintId,
+    entityType: "sprint",
+  });
+
   res.json(task);
+});
+
+router.get("/sprints/:id/activity", async (req, res): Promise<void> => {
+  const id = Number(req.params.id);
+  const [sprint] = await db.select().from(sprintsTable).where(eq(sprintsTable.id, id));
+  if (!sprint) { res.status(404).json({ error: "Sprint not found" }); return; }
+  const items = await db
+    .select()
+    .from(activityTable)
+    .where(and(eq(activityTable.entityType, "sprint"), eq(activityTable.entityId, id)))
+    .orderBy(desc(activityTable.createdAt))
+    .limit(50);
+  res.json(items);
 });
 
 router.get("/sprints/:id/burndown", async (req, res): Promise<void> => {

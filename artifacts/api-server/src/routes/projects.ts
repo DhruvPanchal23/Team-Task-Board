@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, projectsTable, tasksTable, activityTable } from "@workspace/db";
-import { eq, and, lt, count, sql } from "drizzle-orm";
+import { eq, and, lt, count, sql, desc } from "drizzle-orm";
 import {
   CreateProjectBody,
   UpdateProjectBody,
@@ -141,6 +141,20 @@ router.get("/projects/:id/tasks", async (req, res): Promise<void> => {
     .where(eq(tasksTable.projectId, params.data.id))
     .orderBy(tasksTable.createdAt);
   res.json(tasks);
+});
+
+router.get("/projects/:id/activity", async (req, res): Promise<void> => {
+  const params = GetProjectParams.safeParse({ id: Number(req.params.id) });
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+  const [project] = await db.select().from(projectsTable).where(eq(projectsTable.id, params.data.id));
+  if (!project) { res.status(404).json({ error: "Project not found" }); return; }
+  const items = await db
+    .select()
+    .from(activityTable)
+    .where(and(eq(activityTable.entityType, "project"), eq(activityTable.entityId, params.data.id)))
+    .orderBy(desc(activityTable.createdAt))
+    .limit(50);
+  res.json(items);
 });
 
 router.get("/projects/:id/stats", async (req, res): Promise<void> => {

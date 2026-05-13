@@ -4,6 +4,7 @@ import {
   useGetSprint, getGetSprintQueryKey,
   useListSprintTasks, getListSprintTasksQueryKey,
   useGetSprintBurndown, getGetSprintBurndownQueryKey,
+  useGetSprintActivity, getGetSprintActivityQueryKey,
   useListTasks, getListTasksQueryKey,
   useUpdateTask,
   useAddTaskToSprint,
@@ -11,6 +12,7 @@ import {
   useGetProject, getGetProjectQueryKey,
   getGetProjectStatsQueryKey
 } from "@workspace/api-client-react";
+import { ActivityTimeline } from "@/components/activity-timeline";
 import { format, differenceInDays } from "date-fns";
 import { useQueryClient } from "@tanstack/react-query";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
@@ -114,6 +116,7 @@ export default function SprintDetail() {
   const { data: sprint, isLoading: isLoadingSprint } = useGetSprint(id, { query: { enabled: !!id, queryKey: getGetSprintQueryKey(id) } });
   const { data: tasks, isLoading: isLoadingTasks } = useListSprintTasks(id, { query: { enabled: !!id, queryKey: getListSprintTasksQueryKey(id) } });
   const { data: burndown, isLoading: isLoadingBurndown } = useGetSprintBurndown(id, { query: { enabled: !!id, queryKey: getGetSprintBurndownQueryKey(id) } });
+  const { data: activity, isLoading: isLoadingActivity } = useGetSprintActivity(id, { query: { enabled: !!id, queryKey: getGetSprintActivityQueryKey(id) } });
   
   const projectId = sprint?.projectId;
   const { data: project } = useGetProject(projectId ?? 0, { query: { enabled: !!projectId, queryKey: getGetProjectQueryKey(projectId ?? 0) } });
@@ -399,6 +402,19 @@ export default function SprintDetail() {
                   Not enough data for burndown chart
                 </div>
               )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Activity</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-2">
+              <ActivityTimeline
+                items={activity}
+                isLoading={isLoadingActivity}
+                emptyMessage="No sprint activity yet. Changes will appear here as the sprint progresses."
+              />
             </CardContent>
           </Card>
         </div>

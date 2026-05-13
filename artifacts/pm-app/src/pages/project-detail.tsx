@@ -1,6 +1,7 @@
 import { useParams } from "wouter";
-import { useGetProject, useListProjectTasks, useGetProjectStats, useUpdateTask } from "@workspace/api-client-react";
+import { useGetProject, useListProjectTasks, useGetProjectStats, useUpdateTask, useGetProjectActivity, getGetProjectActivityQueryKey } from "@workspace/api-client-react";
 import { getGetProjectQueryKey, getListProjectTasksQueryKey, getGetProjectStatsQueryKey, getListTasksQueryKey } from "@workspace/api-client-react";
+import { ActivityTimeline } from "@/components/activity-timeline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +24,7 @@ export default function ProjectDetail() {
   const { data: tasks, isLoading: isLoadingTasks } = useListProjectTasks(id, { query: { enabled: !!id, queryKey: getListProjectTasksQueryKey(id) } });
   const { data: stats, isLoading: isLoadingStats } = useGetProjectStats(id, { query: { enabled: !!id, queryKey: getGetProjectStatsQueryKey(id) } });
   
+  const { data: activity, isLoading: isLoadingActivity } = useGetProjectActivity(id, { query: { enabled: !!id, queryKey: getGetProjectActivityQueryKey(id) } });
   const updateTask = useUpdateTask();
 
   const handleStatusChange = (taskId: number, newStatus: any) => {
@@ -86,6 +88,8 @@ export default function ProjectDetail() {
         </Card>
       </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2">
       <Card>
         <CardHeader>
           <CardTitle>Tasks</CardTitle>
@@ -144,6 +148,23 @@ export default function ProjectDetail() {
           )}
         </CardContent>
       </Card>
+      </div>
+
+      <div>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Activity</CardTitle>
+          </CardHeader>
+          <CardContent className="pt-2">
+            <ActivityTimeline
+              items={activity}
+              isLoading={isLoadingActivity}
+              emptyMessage="No project activity yet."
+            />
+          </CardContent>
+        </Card>
+      </div>
+      </div>
     </div>
   );
 }

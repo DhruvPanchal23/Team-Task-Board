@@ -629,6 +629,93 @@ export function useListProjectTasks<
 }
 
 /**
+ * @summary Get activity log for a project
+ */
+export const getGetProjectActivityUrl = (id: number) => {
+  return `/api/projects/${id}/activity`;
+};
+
+export const getProjectActivity = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ActivityItem[]> => {
+  return customFetch<ActivityItem[]>(getGetProjectActivityUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetProjectActivityQueryKey = (id: number) => {
+  return [`/api/projects/${id}/activity`] as const;
+};
+
+export const getGetProjectActivityQueryOptions = <
+  TData = Awaited<ReturnType<typeof getProjectActivity>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjectActivity>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetProjectActivityQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getProjectActivity>>
+  > = ({ signal }) => getProjectActivity(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getProjectActivity>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetProjectActivityQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getProjectActivity>>
+>;
+export type GetProjectActivityQueryError = ErrorType<void>;
+
+/**
+ * @summary Get activity log for a project
+ */
+
+export function useGetProjectActivity<
+  TData = Awaited<ReturnType<typeof getProjectActivity>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getProjectActivity>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetProjectActivityQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary Get task stats for a project
  */
 export const getGetProjectStatsUrl = (id: number) => {
@@ -1142,6 +1229,93 @@ export const useDeleteTask = <
 > => {
   return useMutation(getDeleteTaskMutationOptions(options));
 };
+
+/**
+ * @summary Get activity log for a task
+ */
+export const getGetTaskActivityUrl = (id: number) => {
+  return `/api/tasks/${id}/activity`;
+};
+
+export const getTaskActivity = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ActivityItem[]> => {
+  return customFetch<ActivityItem[]>(getGetTaskActivityUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetTaskActivityQueryKey = (id: number) => {
+  return [`/api/tasks/${id}/activity`] as const;
+};
+
+export const getGetTaskActivityQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTaskActivity>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTaskActivity>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTaskActivityQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTaskActivity>>> = ({
+    signal,
+  }) => getTaskActivity(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTaskActivity>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetTaskActivityQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTaskActivity>>
+>;
+export type GetTaskActivityQueryError = ErrorType<void>;
+
+/**
+ * @summary Get activity log for a task
+ */
+
+export function useGetTaskActivity<
+  TData = Awaited<ReturnType<typeof getTaskActivity>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getTaskActivity>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetTaskActivityQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary List all members
@@ -2219,6 +2393,93 @@ export const useRemoveTaskFromSprint = <
 > => {
   return useMutation(getRemoveTaskFromSprintMutationOptions(options));
 };
+
+/**
+ * @summary Get activity log for a sprint
+ */
+export const getGetSprintActivityUrl = (id: number) => {
+  return `/api/sprints/${id}/activity`;
+};
+
+export const getSprintActivity = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ActivityItem[]> => {
+  return customFetch<ActivityItem[]>(getGetSprintActivityUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSprintActivityQueryKey = (id: number) => {
+  return [`/api/sprints/${id}/activity`] as const;
+};
+
+export const getGetSprintActivityQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSprintActivity>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSprintActivity>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSprintActivityQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getSprintActivity>>
+  > = ({ signal }) => getSprintActivity(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSprintActivity>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSprintActivityQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSprintActivity>>
+>;
+export type GetSprintActivityQueryError = ErrorType<void>;
+
+/**
+ * @summary Get activity log for a sprint
+ */
+
+export function useGetSprintActivity<
+  TData = Awaited<ReturnType<typeof getSprintActivity>>,
+  TError = ErrorType<void>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getSprintActivity>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSprintActivityQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Get burndown chart data for a sprint

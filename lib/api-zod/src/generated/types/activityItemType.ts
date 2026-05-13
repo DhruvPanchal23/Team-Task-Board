@@ -13,7 +13,13 @@ export const ActivityItemType = {
   task_created: "task_created",
   task_updated: "task_updated",
   task_completed: "task_completed",
+  task_status_changed: "task_status_changed",
+  task_assigned: "task_assigned",
   project_created: "project_created",
   project_updated: "project_updated",
   member_added: "member_added",
+  sprint_created: "sprint_created",
+  sprint_updated: "sprint_updated",
+  sprint_task_added: "sprint_task_added",
+  sprint_task_removed: "sprint_task_removed",
 } as const;

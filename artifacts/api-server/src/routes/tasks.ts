@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, tasksTable, projectsTable, activityTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import {
   CreateTaskBody,
   UpdateTaskBody,
@@ -172,18 +172,46 @@ router.patch("/tasks/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  const activityType = parsed.data.status === "done" ? "task_completed" : "task_updated";
+  let activityType: string;
+  let activityMessage: string;
+  if (parsed.data.status === "done") {
+    activityType = "task_completed";
+    activityMessage = `Task "${updated.title}" was completed`;
+  } else if (parsed.data.status) {
+    activityType = "task_status_changed";
+    const label = parsed.data.status === "in_progress" ? "In Progress" : parsed.data.status === "in_review" ? "In Review" : "To Do";
+    activityMessage = `Task "${updated.title}" moved to ${label}`;
+  } else if (parsed.data.assigneeId !== undefined) {
+    activityType = "task_assigned";
+    activityMessage = `Task "${updated.title}" was reassigned`;
+  } else {
+    activityType = "task_updated";
+    activityMessage = `Task "${updated.title}" was updated`;
+  }
+
   await db.insert(activityTable).values({
     type: activityType,
-    message: parsed.data.status === "done"
-      ? `Task "${updated.title}" was completed`
-      : `Task "${updated.title}" was updated`,
+    message: activityMessage,
     entityId: updated.id,
     entityType: "task",
   });
 
   const full = await taskWithRelations(updated.id);
   res.json(full);
+});
+
+router.get("/tasks/:id/activity", async (req, res): Promise<void> => {
+  const params = GetTaskParams.safeParse({ id: Number(req.params.id) });
+  if (!params.success) { res.status(400).json({ error: params.error.message }); return; }
+  const task = await taskWithRelations(params.data.id);
+  if (!task) { res.status(404).json({ error: "Task not found" }); return; }
+  const items = await db
+    .select()
+    .from(activityTable)
+    .where(and(eq(activityTable.entityType, "task"), eq(activityTable.entityId, params.data.id)))
+    .orderBy(desc(activityTable.createdAt))
+    .limit(50);
+  res.json(items);
 });
 
 router.delete("/tasks/:id", async (req, res): Promise<void> => {
