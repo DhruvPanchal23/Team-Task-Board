@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TaskDrawer } from "@/components/task-drawer";
 import { useParams, Link } from "wouter";
 import { 
   useGetSprint, getGetSprintQueryKey,
@@ -112,6 +113,7 @@ export default function SprintDetail() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
 
   const { data: sprint, isLoading: isLoadingSprint } = useGetSprint(id, { query: { enabled: !!id, queryKey: getGetSprintQueryKey(id) } });
   const { data: tasks, isLoading: isLoadingTasks } = useListSprintTasks(id, { query: { enabled: !!id, queryKey: getListSprintTasksQueryKey(id) } });
@@ -194,6 +196,7 @@ export default function SprintDetail() {
 
   return (
     <div className="space-y-6">
+      <TaskDrawer taskId={selectedTaskId} onClose={() => setSelectedTaskId(null)} />
       <div className="flex items-center text-sm text-muted-foreground gap-2">
         {project ? (
           <>
@@ -282,7 +285,11 @@ export default function SprintDetail() {
                     </h3>
                     <div className="space-y-2">
                       {statusTasks.map(task => (
-                        <Card key={task.id} className="shadow-sm">
+                        <Card
+                          key={task.id}
+                          className="shadow-sm cursor-pointer hover:border-primary/40 transition-colors"
+                          onClick={() => setSelectedTaskId(task.id)}
+                        >
                           <CardContent className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="flex-1 min-w-0">
                               <p className="font-medium text-sm truncate">{task.title}</p>
@@ -295,7 +302,7 @@ export default function SprintDetail() {
                                 )}
                               </div>
                             </div>
-                            <div className="flex items-center gap-3 flex-shrink-0">
+                            <div className="flex items-center gap-3 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                               <div className="w-6 flex justify-center">
                                 {task.assignee ? (
                                   <Avatar className="w-6 h-6 border" title={task.assignee.name}>

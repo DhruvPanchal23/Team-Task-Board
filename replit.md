@@ -1,6 +1,6 @@
-# [Project name]
+# StartupFlow
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-stack B2B SaaS project management web app for small startup teams.
 
 ## Run & Operate
 

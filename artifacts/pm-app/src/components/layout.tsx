@@ -26,9 +26,9 @@ export function Layout({ children }: LayoutProps) {
         <div className="p-4 border-b h-14 flex items-center">
           <div className="flex items-center gap-2 font-semibold text-lg text-sidebar-foreground">
             <div className="w-6 h-6 rounded bg-primary flex items-center justify-center">
-              <span className="text-primary-foreground text-xs">F</span>
+              <span className="text-primary-foreground text-xs">S</span>
             </div>
-            Flowboard
+            StartupFlow
           </div>
         </div>
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">

@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useParams } from "wouter";
 import { useGetProject, useListProjectTasks, useGetProjectStats, useUpdateTask, useGetProjectActivity, getGetProjectActivityQueryKey } from "@workspace/api-client-react";
 import { getGetProjectQueryKey, getListProjectTasksQueryKey, getGetProjectStatsQueryKey, getListTasksQueryKey } from "@workspace/api-client-react";
+import { TaskDrawer } from "@/components/task-drawer";
 import { ActivityTimeline } from "@/components/activity-timeline";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +21,7 @@ export default function ProjectDetail() {
   const id = parseInt(params.id || "0");
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
 
   const { data: project, isLoading: isLoadingProject } = useGetProject(id, { query: { enabled: !!id, queryKey: getGetProjectQueryKey(id) } });
   const { data: tasks, isLoading: isLoadingTasks } = useListProjectTasks(id, { query: { enabled: !!id, queryKey: getListProjectTasksQueryKey(id) } });
@@ -95,6 +98,7 @@ export default function ProjectDetail() {
           <CardTitle>Tasks</CardTitle>
         </CardHeader>
         <CardContent>
+          <TaskDrawer taskId={selectedTaskId} onClose={() => setSelectedTaskId(null)} />
           {isLoadingTasks ? (
             <div className="space-y-3">
               {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-16 w-full" />)}
@@ -102,7 +106,11 @@ export default function ProjectDetail() {
           ) : tasks && tasks.length > 0 ? (
             <div className="space-y-1">
               {tasks.map((task) => (
-                <div key={task.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 hover:bg-muted/50 rounded-lg group transition-colors border border-transparent hover:border-border">
+                <div
+                  key={task.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between p-3 hover:bg-muted/50 rounded-lg group transition-colors border border-transparent hover:border-border cursor-pointer"
+                  onClick={() => setSelectedTaskId(task.id)}
+                >
                   <div className="flex items-start gap-3">
                     <CheckSquare className="w-5 h-5 mt-0.5 text-muted-foreground" />
                     <div>
@@ -117,7 +125,7 @@ export default function ProjectDetail() {
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 mt-3 sm:mt-0">
+                  <div className="flex items-center gap-4 mt-3 sm:mt-0" onClick={(e) => e.stopPropagation()}>
                     {task.assignee && (
                       <Avatar className="w-6 h-6 border" title={task.assignee.name}>
                         <AvatarImage src={task.assignee.avatarUrl || undefined} />
